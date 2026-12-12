@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uniwersalny Symulator Ofert i Kontrofert 2026</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --card: #ffffff;
+    --primary: #1e3a8a;
+    --primary-light: #eff6ff;
+    --accent: #059669;
+    --accent-bg: #ecfdf5;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --text: #1f2937;
+    --muted: #6b7280;
+    --border: #d1d5db;
+    --input-bg: #eef6ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+    padding: 20px;
+    line-height: 1.45;
+  }
+  .container { max-width: 1440px; margin: 0 auto; }
+  header {
+    background: var(--primary);
+    color: #fff;
+    padding: 20px 28px;
+    border-radius: 12px;
+    margin-bottom: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+  header h1 { margin: 0; font-size: 1.45rem; }
+  header p { margin: 4px 0 0; font-size: 0.9rem; opacity: 0.85; }
+  .header-controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .header-controls input {
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: none;
+    font-size: 0.9rem;
+    min-width: 260px;
+  }
+  .btn {
+    padding: 9px 16px;
+    border-radius: 6px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    font-size: 0.9rem;
+  }
+  .btn-reset { background: #ef4444; color: #fff; }
+  .btn-reset:hover { background: #dc2626; }
+  .btn-print { background: #10b981; color: #fff; }
+  .btn-print:hover { background: #059669; }
+
+  /* KPI Cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .kpi-card {
+    background: var(--card);
+    padding: 18px 22px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .kpi-title { font-size: 0.8rem; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .kpi-val { font-size: 1.8rem; font-weight: 800; margin: 6px 0 4px; }
+  .kpi-sub { font-size: 0.82rem; color: var(--muted); }
+  .pos { color: var(--accent); }
+  .neg { color: var(--danger); }
+
+  /* Two columns form */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 24px;
+  }
+  @media (max-width: 1024px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    padding: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .card h2 {
+    margin: 0 0 14px;
+    font-size: 1.15rem;
+    color: var(--primary);
+    border-bottom: 2px solid var(--primary-light);
+    padding-bottom: 8px;
+  }
+
+  details {
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    margin-bottom: 12px;
+    overflow: hidden;
+  }
+  summary {
+    background: #f9fafb;
+    padding: 11px 14px;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    user-select: none;
+    color: #111827;
+  }
+  summary:hover { background: #f3f4f6; }
+  .module-body { padding: 14px; display: grid; gap: 11px; }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 10px;
+    align-items: center;
+  }
+  .field-row label { font-size: 0.85rem; font-weight: 500; }
+  .field-row small { display: block; font-size: 0.74rem; color: var(--muted); font-weight: 400; }
+  input[type="text"], input[type="number"], select {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #93c5fd;
+    background: var(--input-bg);
+    border-radius: 6px;
+    font-size: 0.88rem;
+    color: #111827;
+    font-weight: 600;
+  }
+  input:focus, select:focus { outline: 2px solid var(--primary); background: #fff; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin-top: 12px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  th, td {
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e7eb;
+    text-align: right;
+  }
+  th:first-child, td:first-child { text-align: left; }
+  th { background: #f8fafc; font-weight: 700; color: #374151; }
+  tr.highlight-row {
+    background: var(--primary-light);
+    font-weight: 800;
+    font-size: 0.95rem;
+  }
+  tr.sub-highlight { background: #f9fafb; font-weight: 700; }
+
+  /* Risks & Pros */
+  .analysis-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 20px;
+  }
+  @media (max-width: 900px) { .analysis-grid { grid-template-columns: 1fr; } }
+  .box-pros { background: var(--accent-bg); border: 1px solid #a7f3d0; padding: 16px; border-radius: 8px; }
+  .box-risks { background: var(--danger-bg); border: 1px solid #fecaca; padding: 16px; border-radius: 8px; }
+  .box-pros h3 { margin: 0 0 8px; color: #065f46; font-size: 1rem; }
+  .box-risks h3 { margin: 0 0 8px; color: #991b1b; font-size: 1rem; }
+  .box-pros ul, .box-risks ul { margin: 0; padding-left: 18px; font-size: 0.88rem; }
+  .box-pros li, .box-risks li { margin-bottom: 6px; }
+  .recommendation-banner {
+    margin-top: 16px;
+    padding: 16px 20px;
+    border-radius: 8px;
+    background: #eff6ff;
+    border-left: 5px solid var(--primary);
+    font-weight: 600;
+    font-size: 0.94rem;
+  }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .btn, details:not([open]) { display: none; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div>
+      <h1>Uniwersalny Symulator Ofert i Kontrofert (2026)</h1>
+      <p>Pełny silnik podatkowy 1:1 (UoP | UZ Student &lt;26 | UZ Standard | B2B | 50% KUP 0–80% | PPK | Auto | Dojazdy)</p>
+    </div>
+    <div class="header-controls">
+      <input type="text" id="kandydat_nazwa" value="[Imię i nazwisko — Stanowisko]" placeholder="Kandydat / Stanowisko" oninput="recalculate()">
+      <button class="btn btn-reset" onclick="resetForm()">Resetuj formularz</button>
+      <button class="btn btn-print" onclick="window.print()">Drukuj / Zapisz PDF</button>
+    </div>
+  </header>
+
+  <!-- KPI -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-title">Zysk netto w 1. roku (B vs A)</div>
+      <div class="kpi-val" id="kpi_rok1">0 PLN</div>
+      <div class="kpi-sub">Po podatkach, aucie służbowym, Pluxee i dojazdach</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Przewaga po 24 miesiącach</div>
+      <div class="kpi-val" id="kpi_24m">0 PLN</div>
+      <div class="kpi-sub">Uwzględnia efekt podwyżek w 2. roku i bonusy</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-title">Czas odzyskany z dojazdów</div>
+      <div class="kpi-val" id="kpi_czas">0 h</div>
+      <div class="kpi-sub">Godziny zaoszczędzone w skali roku</div>
+    </div>
+  </div>
+
+  <!-- FORMULARZE OPCJI A I B -->
+  <div class="grid-2" id="forms_container"></div>
+
+  <!-- RAPORT WYKONAWCZY -->
+  <div class="card">
+    <h2>2. Szczegółowy Bilans Roczny (Wartość Rozporządzalna Netto — Skala 12 miesięcy)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Składnik pakietu / Wskaźnik</th>
+            <th id="th_optA">Opcja A: Kontroferta</th>
+            <th id="th_optB">Opcja B: Nowa Oferta</th>
+            <th>Różnica (B vs A)</th>
+          </tr>
+        </thead>
+        <tbody id="summary_tbody"></tbody>
+      </table>
+    </div>
+
+    <h2 style="margin-top: 28px;">3. Automatyczna Analiza Ryzyk, Zagrożeń i Przewag</h2>
+    <div class="analysis-grid">
+      <div class="box-pros">
+        <h3>Kluczowe plusy i przewagi Nowej Oferty (Opcja B)</h3>
+        <ul id="pros_list"></ul>
+      </div>
+      <div class="box-risks">
+        <h3>Zidentyfikowane ryzyka i zagrożenia decyzyjne</h3>
+        <ul id="risks_list"></ul>
+      </div>
+    </div>
+    <div class="recommendation-banner" id="final_recommendation"></div>
+  </div>
+
+  <!-- SYMULACJA MIESIĘCZNA -->
+  <div class="card" style="margin-top: 20px;">
+    <details>
+      <summary>4. Podgląd symulacji miesiąc po miesiącu (Rok 1 — przelewy netto, limity 50% KUP i progi PIT)</summary>
+      <div class="grid-2" style="padding: 16px;">
+        <div>
+          <h3 id="m_title_A" style="margin-top:0; font-size:1rem;">Opcja A</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Miesiąc</th>
+                  <th>Brutto / FV</th>
+                  <th>Skum. 50% KUP</th>
+                  <th>Skum. Podst. PIT</th>
+                  <th>Netto na rękę</th>
+                </tr>
+              </thead>
+              <tbody id="monthly_tbody_A"></tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <h3 id="m_title_B" style="margin-top:0; font-size:1rem;">Opcja B</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Miesiąc</th>
+                  <th>Brutto / FV</th>
+                  <th>Skum. 50% KUP</th>
+                  <th>Skum. Podst. PIT</th>
+                  <th>Netto na rękę</th>
+                </tr>
+              </thead>
+              <tbody id="monthly_tbody_B"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+</div>
+
+<script>
+// ==========================================
+// STAŁE PRAWNO-PODATKOWE (POLSKA 2026) - z arkusza Silnik_Obliczeniowy
+// ==========================================
+const CONSTANTS = {
+  ZUS_SPOLECZNE: 0.1371,
+  ZDROWOTNA: 0.09,
+  KUP_STD_UOP: 250,
+  KWOTA_ZMNIEJSZAJACA: 300,
+  PIT_1_PROG: 0.12,
+  PIT_2_PROG: 0.32,
+  LIMIT_1_PROG_BAZA: 120000,
+  LIMIT_PIT_0: 85528,
+  LIMIT_50_KUP: 120000,
+  TYGODNIE_ROBOCZE: 46,
+  DNI_ROBOCZE_BAZA: 252,
+  KUP_STD_UZ: 0.20
+};
+
+// SŁOWNIKI (1:1 z zakładki Slowniki)
+const DICTS = {
+  forma: ["UoP", "UZ (Student <26 lat)", "UZ (Standard)", "B2B"],
+  b2b_tax: {
+    "12% (Ryczałt IT)": 0.12,
+    "8.5% (Ryczałt QA/PM/Support)": 0.085,
+    "19% (Podatek liniowy)": 0.19,
+    "12% (Skala podatkowa I próg)": 0.12,
+    "5% (IP Box)": 0.05
+  },
+  zus_b2b: {
+    "Nie dotyczy (UoP/UZ)": 0,
+    "Ulga na start (0–6 mies.)": 462,
+    "Preferencyjny ZUS (7–30 mies.)": 915,
+    "Mały ZUS Plus": 1450,
+    "Duży ZUS (pełny)": 2480
+  },
+  tak_nie: ["NIE", "TAK"],
+  kup50: {
+    "0%": 0,
+    "20%": 0.20,
+    "30%": 0.30,
+    "50%": 0.50,
+    "60%": 0.60,
+    "70%": 0.70,
+    "75%": 0.75,
+    "80%": 0.80
+  },
+  tryb_stawki: {
+    "Miesięczna (PLN/mies.)": 1,
+    "Godzinowa (PLN/h)": 168
+  },
+  ppk_pracodawca: {
+    "0% (Brak / B2B)": 0,
+    "1.5% (Ustawowe)": 0.015,
+    "2.5%": 0.025,
+    "3.0%": 0.03,
+    "4.0% (Maksymalne)": 0.04
+  },
+  ppk_pracownik: {
+    "NIE": 0,
+    "TAK (2% z pensji)": 0.02
+  },
+  auto_ryczalt: {
+    "Brak": 0,
+    "Do 60 kW / Elektryk (250 PLN)": 250,
+    "Powyżej 60 kW (400 PLN)": 400
+  }
+};
+
+const MIESIACE_NAZWY = [
+  "Styczeń", "Luty", "Marzec", "Kwiecień", "Maj", "Czerwiec",
+  "Lipiec", "Sierpień", "Wrzesień", "Październik", "Listopad", "Grudzień"
+];
+
+// ==========================================
+// BUDOWANIE FORMULARZY (WSZYSTKIE 42 POLA)
+// ==========================================
+function renderForm(side, defaultName) {
+  const optList = (arrOrObj) => {
+    const keys = Array.isArray(arrOrObj) ? arrOrObj : Object.keys(arrOrObj);
+    return keys.map(k => `<option value="${k}">${k}</option>`).join("");
+  };
+
+  return `
+  <div class="card">
+    <h2>1. Opcja ${side} (${side === 'A' ? 'Kontroferta / Obecna' : 'Nowa Oferta'})</h2>
+    <div class="module-body" style="padding:0 0 12px 0;">
+      <div class="field-row">
+        <label>Nazwa porównywanej opcji / pracodawcy<small>Wiersz 7 • Nagłówek raportu</small></label>
+        <input type="text" id="${side}_nazwa" value="${defaultName}" oninput="recalculate()">
+      </div>
+    </div>
+
+    <details open>
+      <summary>MODUŁ A: Forma umowy i podatki (wiersze 8–13)</summary>
+      <div class="module-body">
+        <div class="field-row">
+          <label>Forma zatrudnienia / kontraktu<small>UoP | UZ Student &lt;26 | UZ Standard | B2B</small></label>
+          <select id="${side}_forma" onchange="recalculate()">${optList(DICTS.forma)}</select>
+        </div>
+        <div class="field-row">
+          <label>Stawka podatku B2B (jeśli B2B)<small>12%, 8.5%, 19% Liniowy, 12% Skala, 5% IP Box</small></label>
+          <select id="${side}_b2b_tax" onchange="recalculate()">${optList(DICTS.b2b_tax)}</select>
+        </div>
+        <div class="field-row">
+          <label>Wariant ZUS dla B2B (2026)<small>Automatycznie pobiera składki ZUS (2026)</small></label>
+          <select id="${side}_zus_b2b" onchange="recalculate()">${optList(DICTS.zus_b2b)}</select>
+        </div>
+        <div class="field-row">
+          <label>Ulga PIT-0 (do 26 r.ż. / 4+ / powrót / senior)<small>Zwalnia z PIT do 85 528 PLN/rok</small></label>
+          <select id="${side}_pit0" onchange="recalculate()">${optList(DICTS.tak_nie)}</select>
+        </div>
+        <div class="field-row">
+          <label>Wspólne rozliczenie PIT z małżonkiem<small>Podwaja limit I progu PIT z 120k do 240k PLN</small></label>
+          <select id="${side}_wspolny" onchange="recalculate()">${optList(DICTS.tak_nie)}</select>
+        </div>
+        <div class="field-row">
+          <label>Udział kosztów autorskich 50% KUP (UoP / UZ)<small>Wybierz: 0% do 80% (limit roczny 120 000 PLN)</small></label>
+          <select id="${side}_kup50" onchange="recalculate()">${optList(DICTS.kup50)}</select>
+        </div>
+      </div>
+    </details>
+
+    <details open>
+      <summary>MODUŁ B: Wynagrodzenie, premie, PPK i urlopy (wiersze 15–27)</summary>
+      <div class="module-body">
+        <div class="field-row">
+          <label>Sposób podania stawki bazowej<small>Godzinowa mnoży stawkę przez 168h</small></label>
+          <select id="${side}_tryb" onchange="recalculate()">${optList(DICTS.tryb_stawki)}</select>
+        </div>
+        <div class="field-row">
+          <label>Podstawa wynagrodzenia (PLN/mies. LUB PLN/h)<small>UoP/UZ: brutto | B2B: netto FV</small></label>
+          <input type="number" id="${side}_podstawa" value="0" min="0" step="100" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Stałe dodatki miesięczne<small>Językowy / zmianowy / funkcyjny (brutto UoP | netto B2B)</small></label>
+          <input type="number" id="${side}_dodatki" value="0" min="0" step="100" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Premia / Prowizja roczna (% podstawy rocznej)<small>Wpisz np. 15 dla 15%</small></label>
+          <input type="number" id="${side}_premia_pct" value="0" min="0" max="300" step="1" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Prawdopodobieństwo wypłaty premii (%)<small>100% = gwarantowana; 50% = uznaniowa</small></label>
+          <input type="number" id="${side}_szansa_premii" value="100" min="0" max="100" step="5" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Sign-on Bonus / Premia relokacyjna (jednorazowo)<small>Wypłata na start w 1. roku (brutto UoP | netto B2B)</small></label>
+          <input type="number" id="${side}_signon" value="0" min="0" step="500" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Utracona premia roczna przy odejściu<small>Premia „na stole”, którą tracisz odchodząc</small></label>
+          <input type="number" id="${side}_utracona" value="0" min="0" step="500" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Dopłata pracodawcy do PPK / PPE<small>Tylko UoP / UZ z ZUS (np. 1.5% ustawowe)</small></label>
+          <select id="${side}_ppk_pracodawca" onchange="recalculate()">${optList(DICTS.ppk_pracodawca)}</select>
+        </div>
+        <div class="field-row">
+          <label>Potrącenie wpłaty własnej na PPK (2% brutto)<small>Czy odjąć 2% od gotówki przelewanej na konto?</small></label>
+          <select id="${side}_ppk_pracownik" onchange="recalculate()">${optList(DICTS.ppk_pracownik)}</select>
+        </div>
+        <div class="field-row">
+          <label>Koszt księgowości B2B (miesięcznie netto)<small>Dotyczy tylko B2B (np. 350 PLN)</small></label>
+          <input type="number" id="${side}_ksiegowosc" value="0" min="0" step="50" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Płatne dni wolne<small>UoP: dni ponad 26 | B2B/UZ: wszystkie w umowie (np. 26)</small></label>
+          <input type="number" id="${side}_urlop" value="0" min="0" max="60" step="1" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Bufor dni niepłatnych / chorobowych L4 w roku<small>Dla B2B/UZ (dla UoP wpisz 0)</small></label>
+          <input type="number" id="${side}_l4" value="0" min="0" max="120" step="1" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Prognozowana podwyżka / wzrost stawki w 2. roku (%)<small>Kontroferta zwykle mrozi płacę (0%)</small></label>
+          <input type="number" id="${side}_podwyzka2" value="0" min="0" max="100" step="1" oninput="recalculate()">
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary>MODUŁ C: Auto służbowe, paliwo i logistyka dojazdów (wiersze 29–39)</summary>
+      <div class="module-body">
+        <div class="field-row">
+          <label>Auto służbowe do celów prywatnych (ryczałt PIT)<small>Brak / 250 PLN / 400 PLN</small></label>
+          <select id="${side}_auto_ryczalt" onchange="recalculate()">${optList(DICTS.auto_ryczalt)}</select>
+        </div>
+        <div class="field-row">
+          <label>Wartość korzyści z auta służbowego prywatnie (mies.)<small>Oszczędność na racie, OC/AC i serwisie</small></label>
+          <input type="number" id="${side}_auto_korzysc" value="0" min="0" step="100" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Limit karty paliwowej prywatnie / ryczałt (mies.)<small>PLN netto / mies.</small></label>
+          <input type="number" id="${side}_paliwo_limit" value="0" min="0" step="50" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Liczba dni w biurze w tygodniu<small>0 = 100% Remote, 5 = pełne biuro</small></label>
+          <input type="number" id="${side}_dni_biuro" value="0" min="0" max="7" step="1" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Dystans do biura w jedną stronę (km)<small>Wpisz 0 jeśli auto służbowe lub MPK</small></label>
+          <input type="number" id="${side}_dystans" value="0" min="0" step="1" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Spalanie auta prywatnego (l/100 km) × cena paliwa<small>Domyślnie 48 PLN/100 km (7.5l × 6.40 PLN)</small></label>
+          <input type="number" id="${side}_spalanie" value="48" min="0" step="1" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Amortyzacja i serwis auta prywatnego (PLN / km)<small>Zeruje się przy aucie służbowym (domyślnie 0.35)</small></label>
+          <input type="number" id="${side}_amortyzacja" value="0.35" min="0" step="0.05" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Koszt parkingu pod biurem / biletu MPK (mies.)<small>PLN netto / mies.</small></label>
+          <input type="number" id="${side}_parking" value="0" min="0" step="20" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Dodatkowy wydatek w biurze (lunch / kawa / opieka)<small>PLN netto / dzień w biurze</small></label>
+          <input type="number" id="${side}_wydatek_biuro" value="0" min="0" step="5" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Czas dojazdu w jedną stronę (minuty)<small>Od drzwi do drzwi</small></label>
+          <input type="number" id="${side}_czas_dojazdu" value="0" min="0" step="5" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Niepłatne nadgodziny miesięcznie (h)<small>Month-End / Deploymenty</small></label>
+          <input type="number" id="${side}_nadgodziny" value="0" min="0" step="1" oninput="recalculate()">
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary>MODUŁ D: Benefity pozapłacowe, Pluxee i rozwój (wiersze 41–46)</summary>
+      <div class="module-body">
+        <div class="field-row">
+          <label>Karta lunchowa (Pluxee / Edenred — bez ZUS)<small>PLN netto / mies. (limit ZUS to 450 PLN)</small></label>
+          <input type="number" id="${side}_pluxee" value="0" min="0" step="50" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Kafeteria (MyBenefit / Worksmile / Pluxee)<small>PLN netto / mies.</small></label>
+          <input type="number" id="${side}_kafeteria" value="0" min="0" step="50" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Opieka medyczna (LuxMed / Medicover)<small>Wartość pakietu PLN / mies.</small></label>
+          <input type="number" id="${side}_medyczna" value="0" min="0" step="50" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Karta sportowa (Multisport / Medicover Sport)<small>Dofinansowanie pracodawcy netto / mies.</small></label>
+          <input type="number" id="${side}_sport" value="0" min="0" step="20" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Budżet szkoleniowy / certyfikaty / konferencje (rok)<small>PLN netto / rok</small></label>
+          <input type="number" id="${side}_szkolenia" value="0" min="0" step="500" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Sprzęt / ryczałt Home Office / ZFŚS / akcje ESPP (rok)<small>Łączna wartość roczna netto</small></label>
+          <input type="number" id="${side}_inne_dodatki" value="0" min="0" step="500" oninput="recalculate()">
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary>MODUŁ E: Scoring jakościowy i ryzyko — skala 1–5 (wiersze 48–52)</summary>
+      <div class="module-body">
+        <div class="field-row">
+          <label>Nowoczesność technologii / systemów (1–5)<small>1 = przestarzałe, 5 = nowoczesny stack</small></label>
+          <input type="number" id="${side}_s_tech" value="3" min="1" max="5" step="1" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Zakres roli, decyzyjność i widoczność (1–5)<small>1 = wąska egzekucja, 5 = realny wpływ</small></label>
+          <input type="number" id="${side}_s_zakres" value="3" min="1" max="5" step="1" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Stabilność branży i bezpieczeństwo zatrudnienia (1–5)<small>1 = ryzyko cięć, 5 = wysoka stabilność</small></label>
+          <input type="number" id="${side}_s_stab" value="3" min="1" max="5" step="1" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Work-Life Balance i elastyczność godzin pracy (1–5)<small>1 = sztywne ramy, 5 = pełna elastyczność</small></label>
+          <input type="number" id="${side}_s_wlb" value="3" min="1" max="5" step="1" oninput="recalculate()">
+        </div>
+        <div class="field-row">
+          <label>Bezpieczeństwo relacji — brak efektu kontroferty (1–5)<small>1 = utrata zaufania po wypowiedzeniu, 5 = czysta karta</small></label>
+          <input type="number" id="${side}_s_rel" value="3" min="1" max="5" step="1" oninput="recalculate()">
+        </div>
+      </div>
+    </details>
+  </div>
+  `;
+}
+
+document.getElementById("forms_container").innerHTML =
+  renderForm("A", "Obecna Firma (Kontroferta)") +
+  renderForm("B", "Nowa Oferta");
+
+// ==========================================
+// SILNIK OBLICZENIOWY 1:1 Z ARKUSZA EXCEL
+// ==========================================
+function getInputs(side) {
+  const val = (id) => document.getElementById(`${side}_${id}`).value;
+  const num = (id) => parseFloat(document.getElementById(`${side}_${id}`).value) || 0;
+  return {
+    nazwa: val("nazwa"),
+    forma: val("forma"),
+    b2b_tax: val("b2b_tax"),
+    zus_b2b: val("zus_b2b"),
+    pit0: val("pit0"),
+    wspolny: val("wspolny"),
+    kup50: val("kup50"),
+    tryb: val("tryb"),
+    podstawa: num("podstawa"),
+    dodatki: num("dodatki"),
+    premia_pct: num("premia_pct"),
+    szansa_premii: num("szansa_premii"),
+    signon: num("signon"),
+    utracona: num("utracona"),
+    ppk_pracodawca: val("ppk_pracodawca"),
+    ppk_pracownik: val("ppk_pracownik"),
+    ksiegowosc: num("ksiegowosc"),
+    urlop: num("urlop"),
+    l4: num("l4"),
+    podwyzka2: num("podwyzka2"),
+    auto_ryczalt: val("auto_ryczalt"),
+    auto_korzysc: num("auto_korzysc"),
+    paliwo_limit: num("paliwo_limit"),
+    dni_biuro: num("dni_biuro"),
+    dystans: num("dystans"),
+    spalanie: num("spalanie"),
+    amortyzacja: num("amortyzacja"),
+    parking: num("parking"),
+    wydatek_biuro: num("wydatek_biuro"),
+    czas_dojazdu: num("czas_dojazdu"),
+    nadgodziny: num("nadgodziny"),
+    pluxee: num("pluxee"),
+    kafeteria: num("kafeteria"),
+    medyczna: num("medyczna"),
+    sport: num("sport"),
+    szkolenia: num("szkolenia"),
+    inne_dodatki: num("inne_dodatki"),
+    s_tech: num("s_tech"),
+    s_zakres: num("s_zakres"),
+    s_stab: num("s_stab"),
+    s_wlb: num("s_wlb"),
+    s_rel: num("s_rel")
+  };
+}
+
+function calculateOption(p) {
+  const stawka_b2b = DICTS.b2b_tax[p.b2b_tax];
+  const udzial_50_kup = DICTS.kup50[p.kup50];
+  const ppk_pracodawca = DICTS.ppk_pracodawca[p.ppk_pracodawca];
+  const ryczalt_auto = DICTS.auto_ryczalt[p.auto_ryczalt];
+  const limit_1_prog = p.wspolny === "TAK" ? CONSTANTS.LIMIT_1_PROG_BAZA * 2 : CONSTANTS.LIMIT_1_PROG_BAZA;
+  const zus_b2b = p.forma === "B2B" ? DICTS.zus_b2b[p.zus_b2b] : 0;
+  const podstawa_mies = p.podstawa * DICTS.tryb_stawki[p.tryb];
+  const ppk_pracownik = (p.forma === "UoP" || p.forma === "UZ (Standard)") ? DICTS.ppk_pracownik[p.ppk_pracownik] : 0;
+
+  let miesiace = [];
+  let skum_50_kup_prev = 0;
+  let skum_podstawa_pit_prev = 0;
+  let suma_brutto = 0;
+  let suma_netto = 0;
+
+  for (let m = 1; m <= 12; m++) {
+    let brutto = 0;
+    if (p.forma === "UoP") {
+      brutto = podstawa_mies + p.dodatki;
+    } else {
+      const efektywne_dni = Math.max(0, CONSTANTS.DNI_ROBOCZE_BAZA - Math.max(0, 26 - p.urlop) - p.l4);
+      brutto = (podstawa_mies + p.dodatki) * (efektywne_dni / CONSTANTS.DNI_ROBOCZE_BAZA);
+    }
+    if (m === 1) brutto += p.signon;
+    if (m === 12) brutto += podstawa_mies * 12 * (p.premia_pct / 100) * (p.szansa_premii / 100);
+
+    let mies_50_kup = 0;
+    if (p.forma === "UoP" || p.forma === "UZ (Standard)") {
+      mies_50_kup = brutto * (1 - CONSTANTS.ZUS_SPOLECZNE) * udzial_50_kup * 0.5;
+    }
+    const skum_50_kup = Math.min(CONSTANTS.LIMIT_50_KUP, skum_50_kup_prev + mies_50_kup);
+    const przyrost_50_kup = skum_50_kup - skum_50_kup_prev;
+
+    let mies_podstawa = 0;
+    if (p.forma === "UoP") {
+      const kup_mies = udzial_50_kup < 1 ? CONSTANTS.KUP_STD_UOP : 0;
+      mies_podstawa = Math.max(0, (brutto + ryczalt_auto) * (1 - CONSTANTS.ZUS_SPOLECZNE) + brutto * ppk_pracodawca - przyrost_50_kup - kup_mies);
+    } else if (p.forma === "UZ (Standard)") {
+      const kup_uz = (brutto + ryczalt_auto) * (1 - CONSTANTS.ZUS_SPOLECZNE) * (1 - udzial_50_kup) * CONSTANTS.KUP_STD_UZ;
+      mies_podstawa = Math.max(0, (brutto + ryczalt_auto) * (1 - CONSTANTS.ZUS_SPOLECZNE) + brutto * ppk_pracodawca - przyrost_50_kup - kup_uz);
+    } else if (p.forma === "UZ (Student <26 lat)") {
+      mies_podstawa = brutto + ryczalt_auto;
+    } else {
+      mies_podstawa = Math.max(0, brutto - zus_b2b - p.ksiegowosc);
+    }
+    const skum_podstawa_pit = skum_podstawa_pit_prev + mies_podstawa;
+
+    const podstawa_po_pit0 = (skumVal) => {
+      const czy_pit0 = (p.pit0 === "TAK") || (p.forma === "UZ (Student <26 lat)");
+      const po_pit0 = Math.max(0, skumVal - (czy_pit0 ? CONSTANTS.LIMIT_PIT_0 : 0));
+      return p.forma === "UZ (Student <26 lat)" ? po_pit0 * (1 - CONSTANTS.KUP_STD_UZ) : po_pit0;
+    };
+
+    const p_curr = podstawa_po_pit0(skum_podstawa_pit);
+    const p_prev = podstawa_po_pit0(skum_podstawa_pit_prev);
+
+    let netto = 0;
+    if (brutto === 0) {
+      netto = 0;
+    } else if (p.forma === "UZ (Student <26 lat)") {
+      const pit = Math.max(0, Math.round(
+        (Math.min(p_curr, limit_1_prog) - Math.min(p_prev, limit_1_prog)) * CONSTANTS.PIT_1_PROG +
+        (Math.max(0, p_curr - limit_1_prog) - Math.max(0, p_prev - limit_1_prog)) * CONSTANTS.PIT_2_PROG -
+        (p_curr > 0 ? CONSTANTS.KWOTA_ZMNIEJSZAJACA : 0)
+      ));
+      netto = brutto - pit;
+    } else if (p.forma === "UoP" || p.forma === "UZ (Standard)") {
+      const zus_spol = Math.round(brutto * CONSTANTS.ZUS_SPOLECZNE * 100) / 100;
+      const zdrow = Math.round(brutto * (1 - CONSTANTS.ZUS_SPOLECZNE) * CONSTANTS.ZDROWOTNA * 100) / 100;
+      const pit = Math.max(0, Math.round(
+        (Math.min(p_curr, limit_1_prog) - Math.min(p_prev, limit_1_prog)) * CONSTANTS.PIT_1_PROG +
+        (Math.max(0, p_curr - limit_1_prog) - Math.max(0, p_prev - limit_1_prog)) * CONSTANTS.PIT_2_PROG -
+        (p_curr > 0 ? CONSTANTS.KWOTA_ZMNIEJSZAJACA : 0)
+      ));
+      const ppk_prac = Math.round(brutto * ppk_pracownik * 100) / 100;
+      netto = brutto - zus_spol - zdrow - pit - ppk_prac;
+    } else {
+      const pit = Math.round(Math.max(0, (p_curr - p_prev) * stawka_b2b));
+      netto = brutto - zus_b2b - p.ksiegowosc - pit;
+    }
+
+    miesiace.push({
+      miesiac: MIESIACE_NAZWY[m - 1],
+      brutto,
+      skum_50_kup,
+      skum_podstawa_pit,
+      netto
+    });
+
+    suma_brutto += brutto;
+    suma_netto += netto;
+    skum_50_kup_prev = skum_50_kup;
+    skum_podstawa_pit_prev = skum_podstawa_pit;
+  }
+
+  // Zestawienie zbiorcze (wiersze 45-58 z Silnik_Obliczeniowy)
+  const gotowka_netto = suma_netto - p.utracona;
+  const kapital_ppk = (p.forma === "UoP" || p.forma === "UZ (Standard)") ? (suma_brutto * ppk_pracodawca * 0.88 + suma_brutto * ppk_pracownik) : 0;
+  const wartosc_urlopu = (p.forma === "UoP") ? ((suma_netto / CONSTANTS.DNI_ROBOCZE_BAZA) * p.urlop) : 0;
+  const wartosc_auta = (p.auto_ryczalt === "Brak") ? 0 : (p.auto_korzysc + p.paliwo_limit) * 12;
+  const benefity_rok = (p.pluxee + p.kafeteria + p.medyczna + p.sport) * 12 + p.szkolenia + p.inne_dodatki;
+
+  const dni_biuro_rok = p.dni_biuro * CONSTANTS.TYGODNIE_ROBOCZE;
+  const koszt_auta_pryw = (p.auto_ryczalt === "Brak") ? (dni_biuro_rok * p.dystans * 2 * (p.spalanie / 100 + p.amortyzacja)) : 0;
+  const koszty_dojazdow_rok = -(koszt_auta_pryw + p.parking * 12 + dni_biuro_rok * p.wydatek_biuro);
+
+  const realny_dochod_rok1 = gotowka_netto + kapital_ppk + wartosc_urlopu + wartosc_auta + benefity_rok + koszty_dojazdow_rok;
+  const godziny_dojazdy_rok = dni_biuro_rok * (p.czas_dojazdu * 2 / 60);
+  const laczny_czas_rok = (CONSTANTS.DNI_ROBOCZE_BAZA - 26) * 8 + godziny_dojazdy_rok + (p.nadgodziny * 12);
+  const stawka_1h = laczny_czas_rok > 0 ? realny_dochod_rok1 / laczny_czas_rok : 0;
+
+  const prognoza_rok2 = (realny_dochod_rok1 + p.utracona - p.signon * 0.75) * (1 + (p.podwyzka2 / 100) * 0.85);
+  const skumulowana_24m = realny_dochod_rok1 + prognoza_rok2;
+  const scoring = (p.s_tech + p.s_zakres + p.s_stab + p.s_wlb + p.s_rel) / 5;
+
+  return {
+    miesiace,
+    gotowka_netto,
+    kapital_ppk,
+    wartosc_urlopu,
+    wartosc_auta,
+    benefity_rok,
+    koszty_dojazdow_rok,
+    realny_dochod_rok1,
+    godziny_dojazdy_rok,
+    laczny_czas_rok,
+    stawka_1h,
+    prognoza_rok2,
+    skumulowana_24m,
+    scoring,
+    skum_50_kup_rok: skum_50_kup_prev
+  };
+}
+
+// ==========================================
+// FORMATOWANIE I AKTUALIZACJA WIDOKU
+// ==========================================
+const fmtPLN = (v, sign = false) => {
+  const s = v.toLocaleString("pl-PL", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " PLN";
+  return (sign && v > 0) ? "+" + s : s;
+};
+const fmtInt = (v, sign = false) => {
+  const r = Math.round(v);
+  const s = r.toLocaleString("pl-PL");
+  return (sign && r > 0) ? "+" + s : s;
+};
+
+function recalculate() {
+  const pA = getInputs("A");
+  const pB = getInputs("B");
+  const rA = calculateOption(pA);
+  const rB = calculateOption(pB);
+
+  document.getElementById("th_optA").textContent = pA.nazwa;
+  document.getElementById("th_optB").textContent = pB.nazwa;
+  document.getElementById("m_title_A").textContent = pA.nazwa;
+  document.getElementById("m_title_B").textContent = pB.nazwa;
+
+  const diffRok1 = rB.realny_dochod_rok1 - rA.realny_dochod_rok1;
+  const diff24m = rB.skumulowana_24m - rA.skumulowana_24m;
+  const odzyskanyCzas = -(rB.godziny_dojazdy_rok - rA.godziny_dojazdy_rok);
+
+  const elKpi1 = document.getElementById("kpi_rok1");
+  elKpi1.textContent = `${fmtInt(diffRok1, true)} PLN`;
+  elKpi1.className = "kpi-val " + (diffRok1 >= 0 ? "pos" : "neg");
+
+  const elKpi2 = document.getElementById("kpi_24m");
+  elKpi2.textContent = `${fmtInt(diff24m, true)} PLN`;
+  elKpi2.className = "kpi-val " + (diff24m >= 0 ? "pos" : "neg");
+
+  const elKpi3 = document.getElementById("kpi_czas");
+  elKpi3.textContent = `${fmtInt(odzyskanyCzas, true)} h`;
+  elKpi3.className = "kpi-val " + (odzyskanyCzas >= 0 ? "pos" : "neg");
+
+  const rows = [
+    ["Wynagrodzenie gotówkowe netto (po podatkach, premiach i utraconej premii)", rA.gotowka_netto, rB.gotowka_netto, "pln", ""],
+    ["Auto służbowe + PPK + dodatkowy urlop (>26 dni)", rA.wartosc_auta + rA.kapital_ppk + rA.wartosc_urlopu, rB.wartosc_auta + rB.kapital_ppk + rB.wartosc_urlopu, "pln", ""],
+    ["Karta lunchowa Pluxee, opieka medyczna, sport i szkolenia", rA.benefity_rok, rB.benefity_rok, "pln", ""],
+    ["Koszty dojazdów prywatnych, parkingu i wydatków w biurze", rA.koszty_dojazdow_rok, rB.koszty_dojazdow_rok, "pln", ""],
+    ["REALNY DOCHÓD ROZPORZĄDZALNY (ROK 1)", rA.realny_dochod_rok1, rB.realny_dochod_rok1, "pln", "highlight-row"],
+    ["Realna stawka za 1h życia (praca + dojazdy + nadgodziny)", rA.stawka_1h, rB.stawka_1h, "pln_h", ""],
+    ["Prognoza wartości w 2. roku (po podwyżce i bez jednorazówek)", rA.prognoza_rok2, rB.prognoza_rok2, "pln", ""],
+    ["Łączny zysk skumulowany po 2 latach (24 mies.)", rA.skumulowana_24m, rB.skumulowana_24m, "pln", "sub-highlight"],
+    ["Średni scoring jakościowy roli i stabilności (1–5)", rA.scoring, rB.scoring, "score", ""],
+    ["Wykorzystany roczny limit 50% KUP (max 120 000 PLN)", rA.skum_50_kup_rok, rB.skum_50_kup_rok, "pln", ""]
+  ];
+
+  document.getElementById("summary_tbody").innerHTML = rows.map(([label, vA, vB, type, cls]) => {
+    const diff = vB - vA;
+    let fA, fB, fD;
+    if (type === "pln") { fA = fmtPLN(vA); fB = fmtPLN(vB); fD = fmtPLN(diff, true); }
+    else if (type === "pln_h") { fA = fmtPLN(vA) + "/h"; fB = fmtPLN(vB) + "/h"; fD = fmtPLN(diff, true) + "/h"; }
+    else { fA = vA.toFixed(1) + " / 5"; fB = vB.toFixed(1) + " / 5"; fD = (diff >= 0 ? "+" : "") + diff.toFixed(1); }
+    const dCls = diff > 0 ? "pos" : (diff < 0 ? "neg" : "");
+    return `<tr class="${cls}"><td>${label}</td><td>${fA}</td><td>${fB}</td><td class="${dCls}">${fD}</td></tr>`;
+  }).join("");
+
+  // Automatyczna analiza (1:1 z formułami G35:J44 z Excela)
+  const diffBenefity = (rB.wartosc_auta + rB.kapital_ppk + rB.wartosc_urlopu + rB.benefity_rok) -
+                       (rA.wartosc_auta + rA.kapital_ppk + rA.wartosc_urlopu + rA.benefity_rok);
+  const diffKosztyDojazdu = rB.koszty_dojazdow_rok - rA.koszty_dojazdow_rok;
+  const diffScoring = rB.scoring - rA.scoring;
+
+  const pros = [];
+  if (diffRok1 > 0) {
+    pros.push(`<strong>Zysk finansowy:</strong> ${pB.nazwa} daje +${fmtInt(diffRok1)} PLN netto w 1. roku oraz +${fmtInt(diff24m)} PLN po 2 latach (${pA.forma} vs ${pB.forma}).`);
+  } else {
+    pros.push(`<strong>Stabilność podstawy:</strong> ${pA.nazwa} gwarantuje wyższą gotówkę w 1. roku o ${fmtInt(Math.abs(diffRok1))} PLN bez ryzyka zmiany.`);
+  }
+  if (odzyskanyCzas > 0) {
+    pros.push(`<strong>Oszczędność czasu i paliwa:</strong> Odzyskujesz ${fmtInt(odzyskanyCzas)} h rocznie z dojazdów oraz oszczędzasz ${fmtInt(diffKosztyDojazdu)} PLN na transporcie.`);
+  } else {
+    pros.push(`<strong>Tryb pracy:</strong> Brak dodatkowych oszczędności na dojazdach względem obecnej firmy (${pB.dni_biuro} dni w biurze).`);
+  }
+  if (diffBenefity > 0) {
+    pros.push(`<strong>Pakiet pozapłacowy:</strong> Auto służbowe, karta Pluxee i benefity w Opcji B są warte o +${fmtInt(diffBenefity)} PLN więcej rocznie.`);
+  } else {
+    pros.push(`<strong>Benefity i dodatki:</strong> Obecny pakiet benefitów i auta służbowego w Opcji A jest silny i trudny do przebicia.`);
+  }
+  if (diffScoring > 0) {
+    pros.push(`<strong>Rozwój i technologia:</strong> Wyższa ocena jakościowa roli (${rB.scoring.toFixed(1)} vs ${rA.scoring.toFixed(1)}/5) — lepszy stack i większy wpływ.`);
+  } else {
+    pros.push(`<strong>Znane środowisko:</strong> Brak kosztów adaptacji do nowych procesów i systemów w obecnej organizacji.`);
+  }
+  document.getElementById("pros_list").innerHTML = pros.map(x => `<li>${x}</li>`).join("");
+
+  const risks = [];
+  if (pA.podwyzka2 < pB.podwyzka2) {
+    risks.push(`<strong>Ryzyko zamrożenia płacy:</strong> Kontroferta często blokuje podwyżki na 18–24 mies. (prognoza: ${pA.podwyzka2}% vs ${pB.podwyzka2}%).`);
+  } else {
+    risks.push(`<strong>Brak przewagi podwyżkowej w 2. roku</strong> — warto wynegocjować pisemny przegląd wynagrodzeń.`);
+  }
+  if (pB.forma === "UZ (Student <26 lat)" || pB.forma === "UZ (Standard)") {
+    risks.push(`<strong>Brak ochrony Kodeksu Pracy:</strong> Umowa zlecenie nie gwarantuje płatnego urlopu ani L4 (uwzględniono ${pB.l4} dni bufora L4).`);
+  } else if (pB.utracona > 0) {
+    const pctCov = Math.round(Math.min(1, pB.signon / pB.utracona) * 100);
+    risks.push(`<strong>Utracona premia na stole:</strong> Odejście oznacza utratę ${fmtInt(pB.utracona)} PLN premii (Sign-on pokrywa ${pctCov}%).`);
+  } else {
+    risks.push(`<strong>Kontrakt / okres próbny (${pB.forma}):</strong> Uwzględniono ${pB.urlop} dni dodatkowego urlopu oraz ${pB.l4} dni bufora na L4.`);
+  }
+  if (pA.forma === "UZ (Student <26 lat)" || pB.forma === "UZ (Student <26 lat)") {
+    risks.push(`<strong>Próg 26 lat / limit 85 528 PLN:</strong> Po ukończeniu 26 r.ż. lub przekroczeniu 85,5k PLN dochodu pojawia się pełny ZUS i PIT.`);
+  } else if (pA.szansa_premii < 80) {
+    risks.push(`<strong>Ryzyko niewypłacenia premii:</strong> Kontroferta opiera się na premii o niskiej gwarancji wypłaty (${pA.szansa_premii}%).`);
+  } else {
+    risks.push(`<strong>Ryzyko wdrożenia premii:</strong> Upewnij się, że premia ${pB.premia_pct}% w nowej firmie ma jasne KPI od 1. kwartału.`);
+  }
+  if (pA.s_rel <= 2) {
+    risks.push(`<strong>Efekt kontroferty (Krytyczne!):</strong> Ponad 60% osób po kontrofercie odchodzi w ciągu 12 mies. przez utratę zaufania zarządu.`);
+  } else {
+    risks.push(`<strong>Umiarkowane ryzyko relacyjne</strong> — warto potwierdzić na piśmie nowy zakres obowiązków po kontrofercie.`);
+  }
+  document.getElementById("risks_list").innerHTML = risks.map(x => `<li>${x}</li>`).join("");
+
+  const rec = document.getElementById("final_recommendation");
+  if (diffRok1 > 0) {
+    rec.innerHTML = `REKOMENDACJA KOŃCOWA: <strong>${pB.nazwa}</strong> (${pB.forma}) jest korzystniejsza finansowo o <strong>+${fmtInt(diffRok1)} PLN netto</strong> w 1. roku oraz <strong>+${fmtInt(diff24m)} PLN</strong> w perspektywie 2 lat, przy ocenie rozwojowej <strong>${rB.scoring.toFixed(1)}/5</strong>.`;
+  } else {
+    rec.innerHTML = `REKOMENDACJA KOŃCOWA: <strong>${pA.nazwa}</strong> (${pA.forma}) daje wyższy wynik finansowy w 1. roku o <strong>+${fmtInt(Math.abs(diffRok1))} PLN netto</strong>, jednak przed jej przyjęciem należy zabezpieczyć na piśmie gwarancję podwyżki oraz uwzględnić ryzyko utraty zaufania po złożeniu wypowiedzenia.`;
+  }
+
+  // Tabele miesięczne
+  const renderMonthly = (arr) => arr.map(m => `
+    <tr>
+      <td>${m.miesiac}</td>
+      <td>${fmtPLN(m.brutto)}</td>
+      <td>${fmtPLN(m.skum_50_kup)}</td>
+      <td>${fmtPLN(m.skum_podstawa_pit)}</td>
+      <td><strong>${fmtPLN(m.netto)}</strong></td>
+    </tr>
+  `).join("");
+
+  document.getElementById("monthly_tbody_A").innerHTML = renderMonthly(rA.miesiace);
+  document.getElementById("monthly_tbody_B").innerHTML = renderMonthly(rB.miesiace);
+}
+
+function resetForm() {
+  document.getElementById("forms_container").innerHTML =
+    renderForm("A", "Obecna Firma (Kontroferta)") +
+    renderForm("B", "Nowa Oferta");
+  recalculate();
+}
+
+recalculate();
+</script>
+</body>
+</html>
